@@ -15,10 +15,13 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('description');
-            $table->double('price');
-            $table->string('avatar');  //este campo almacena la url de la imagen
+            $table->unsignedInteger('price');
+            $table->string('avatar')->nullable();
             $table->string('type')->default('normal');
-            $table->foreignId('store_id')->references('id')->on('stores')->onDelete('cascade');
+            $table->string('status')->default('published');
+            $table->unsignedBigInteger('approved_by')->nullable();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('store_id')->nullable()->references('id')->on('stores')->nullOnDelete();
             $table->timestamps();
         });
     }

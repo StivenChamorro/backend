@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Article extends Model
 {
-    protected $fillable = ['name', 'description', 'price', 'avatar', 'store_id'];
+    protected $fillable = ['name', 'description', 'price', 'avatar', 'store_id', 'type', 'status', 'created_by', 'approved_by'];
     protected $table = 'articles';
 
     protected $allowIncluded = ['store', 'exchanges']; // Relaciones permitidas para inclusión

@@ -14,7 +14,11 @@ return new class extends Migration
         Schema::create('levels', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->integer('score');
+            $table->integer('score')->default(150);
+            $table->unsignedInteger('sequence')->default(1);
+            $table->string('difficulty')->default('easy');
+            $table->string('status')->default('published');
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('topic_id')->references('id')->on('topics')->onDelete('cascade');
             $table->timestamps();
         });

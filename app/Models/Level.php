@@ -10,7 +10,7 @@ class Level extends Model {
 
 
     //Estos Campos Entran para Asignacion Masiva
-    protected $fillable = ['name', 'level', 'help', 'score', 'image', 'question_id', 'topic_id'];
+    protected $fillable = ['name', 'level', 'help', 'score', 'image', 'question_id', 'topic_id', 'sequence', 'difficulty', 'status', 'created_by'];
 
     /* Con $allowIncluded podemos relaizar querys. en este caso se pueden ver los id de topics y questions de dicho level,
     ya que $allowIncluded me permite anidar los id de topics y questions como FK de level */
@@ -26,7 +26,7 @@ class Level extends Model {
         return $this->belongsTo(Topic::class);
     }
     //Con este metodo relacionamos la question(pregunta) y levels(niveles) a nivel de modelo con belongsTo(pertenece a mucho) y la ruta de dicho modelo.
-    public function Question()
+    public function questions()
     {
         return $this->hasMany(Question::class);
     }

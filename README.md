@@ -1,66 +1,85 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Wooperland
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Wooperland is a single-repository Laravel 10 application with a Vue 3 single-page interface. Laravel remains the MVC/backend layer; the browser uses a same-origin, session-authenticated JSON API, MySQL, and Vite. The existing Laravel domain is extended in place; no external API or frontend repository is required at runtime.
 
-## About Laravel
+## Local setup
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Requirements: PHP 8.2+, Composer, Node.js 18+, and MySQL 8+.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```sh
+copy .env.example .env
+composer install
+php artisan key:generate
+npm install
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Set the local MySQL database values in `.env`, then initialize the schema and the three playable astronomy levels:
 
-## Learning Laravel
+```sh
+php artisan migrate --seed
+php artisan wooperland:create-admin
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+The administrator command prompts for account details and hides password input. No users, child profiles, production records, or credentials are seeded. Start Laravel and Vite in separate terminals:
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+```sh
+php artisan serve
+npm run dev
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Visit `http://127.0.0.1:8000`. Public family registration requires acceptance of the terms and creates a parent account. The parent sets a six-digit numeric PIN after re-entering their password; the PIN is hashed and unlock attempts are rate-limited. The administrator can promote a parent to `content_editor` in the admin API.
+For an HTTPS production host, set `SESSION_SECURE_COOKIE=true`; the example keeps it disabled for local HTTP.
 
-## Laravel Sponsors
+## Application structure
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+- `routes/web.php` serves the SPA and wraps `routes/wooperland.php` with Laravel's web, session, and CSRF middleware.
+- `app/Http/Controllers/Wooperland` contains authentication, family profiles, learning attempts, store, image, content, and administrator endpoints.
+- `app/Http/Requests/Wooperland` validates family, learning, image, and content payloads; focused services own content publishing, learning rewards, and transactional store rules, with child ownership enforced by Laravel policies.
+- `resources/js/App.vue` and `resources/css/app.css` provide the responsive Vue interface.
+- `database/seeders/WooperlandStarterSeeder.php` provides three progressive levels with ten questions, four choices, five hints, and a post-answer explanation per question.
 
-### Premium Partners
+The full application interface, including the family, learning, store, administration, validation, error, and terms screens, is available in Spanish, English, and Portuguese. The selected language is saved in the browser; unsupported preferences fall back to Spanish. User-authored topics and questions remain in their authored language, and starter learning content is Spanish. Child accounts are profiles owned by a parent; children do not have independent logins. The child profile stores an alias, optional short bio, avatar, and game data, not a birth date or email. The family summary reports attempts, elapsed play time, and best level scores without exposing individual answers. Editors can create and manage draft topics, levels, questions, stores, and store articles; an administrator must publish them.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+Run `npm run test:i18n` to verify translation-key coverage, locale switching and persistence, API error localization, and Spanish fallback.
 
-## Contributing
+## Scoring and rewards
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Each of ten questions is worth 10 points. A speed bonus adds 10–50 points, so a level is worth at most 150:
 
-## Code of Conduct
+| Difficulty | +50 | +40 | +30 | +20 | +10 |
+|---|---:|---:|---:|---:|---:|
+| Easy | ≤2 min | ≤4 min | ≤6 min | ≤8 min | >8 min |
+| Medium | ≤3 min | ≤6 min | ≤9 min | ≤12 min | >12 min |
+| Hard | ≤4 min | ≤8 min | ≤12 min | ≤16 min | >16 min |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+The timer starts when the server creates an attempt, runs during hints, and stops only when the child pauses or completes the attempt. Opening a level creates an attempt even if the player abandons it. For a completed attempt, the best score is retained. One diamond is awarded per ten score points only on a child's first completion of that level; later attempts can improve the best score without repeating rewards. Levels in a topic unlock in sequence.
 
-## Security Vulnerabilities
+Store prices are in diamonds. Purchases are transactional and idempotent; an active avatar cannot be purchased twice. An active purchase can be refunded once, which returns its diamond cost and unequips it. The child can equip an avatar only while it is owned.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Integrations
 
-## License
+Set integrations only in the local/server `.env`; never commit credentials.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- **Gmail API password recovery:** create a Google OAuth client authorized to use the Gmail API `gmail.send` scope. Set `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`, and `GMAIL_FROM_ADDRESS`; `GMAIL_USER` defaults to `me`. The app exchanges the refresh token server-side and sends reset mail through Gmail API. Password recovery responds with a configuration error until these values exist; the application itself does not require OAuth credentials for local development.
+- **Cloudinary images:** set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`. Uploads use a server-generated signature and accept JPEG, PNG, or WebP files up to 3 MiB. The secret is never sent to Vue; uploads remain unavailable until configured.
+
+The terms page describes the current data model and clearly flags the legal language for review. Before public launch in Colombia, complete the legal contact details and have the terms and data-treatment policy reviewed for local requirements.
+
+## API outline
+
+All endpoints are same-origin under `/api`; browser requests use Laravel sessions and CSRF protection.
+
+- `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/me`, `/auth/parent/unlock`, `/auth/parent/pin`
+- `/children` and `/children/{child}` for parent-owned profiles, profile selection, and summaries
+- `/children/{child}/topics`, `/levels/{level}/attempts`, and attempt pause/resume/answer/hint/complete endpoints
+- `/children/{child}/store` and purchase/equip/refund endpoints
+- `/admin/users`, `/admin/children`, and `/admin/content/{topics|levels|questions|stores|articles}`
+
+The legacy `/v1` endpoints that returned unscoped child and answer data have been removed. Correct answers are not included in a level payload; they are returned only after the associated answer is submitted.
+
+## Verification
+
+```sh
+php artisan test
+npm run build
+```

@@ -10,7 +10,8 @@ class Question extends Model
 {
     use HasFactory;
     //Estos Campos Entran para Asignacion Masiva
-    protected $fillable = ['question', 'score', 'clue', 'correct_answer', 'level_id'];
+    protected $fillable = ['question', 'score', 'clue', 'clues', 'explanation', 'correct_answer', 'level_id', 'status', 'created_by'];
+    protected $casts = ['clues' => 'array'];
 
     // Querys que entran a validacion (Nos trae una relacion anidada que con los ids que tenemos como llave foranea)
     protected $allowIncluded = ['levels'];

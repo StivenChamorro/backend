@@ -13,13 +13,14 @@ return new class extends Migration
     {
         Schema::create('childrens', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('lastname');
-            $table->date('birthdate');
+            $table->string('name')->nullable();
+            $table->string('lastname')->nullable();
+            $table->date('birthdate')->nullable();
             $table->string('nickname');
-            $table->string('relation');
+            $table->string('relation')->nullable();
             $table->string('avatar')->nullable(); //este campo alamcena la url de la imagen
-            $table->string('gender');
+            $table->foreignId('avatar_article_id')->nullable()->constrained('articles')->nullOnDelete();
+            $table->string('gender')->nullable();
             $table->integer('diamonds')->default(0);
             $table->foreignId('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->text('about')->nullable(); // Agregar el campo about
