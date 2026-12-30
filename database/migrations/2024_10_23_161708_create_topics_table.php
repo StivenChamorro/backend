@@ -14,8 +14,10 @@ return new class extends Migration
         Schema::create('topics', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('image'); //url de la imagen del usuario
+            $table->string('image')->nullable();
             $table->text('description');
+            $table->string('status')->default('published');
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
     }

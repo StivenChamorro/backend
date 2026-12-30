@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::prefix('api')->group(base_path('routes/wooperland.php'));
+
+Route::view('/terms', 'terms');
+Route::view('/{path?}', 'app')->where('path', '^(?!api(?:/|$)).*');

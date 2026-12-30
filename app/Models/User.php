@@ -1,14 +1,12 @@
 <?php
 
 namespace App\Models;
-use App\Models\Children;
-
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Services\GmailApiMailer;
 use Laravel\Sanctum\HasApiTokens;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 
@@ -25,6 +23,11 @@ class User extends Authenticatable implements JWTSubject
         'name',
         'email',
         'password',
+        'last_name',
+        'user',
+        'role',
+        'status',
+        'terms_accepted_at',
     ];
 
     /**
@@ -35,6 +38,7 @@ class User extends Authenticatable implements JWTSubject
     protected $hidden = [
         'password',
         'remember_token',
+        'parent_pin_hash',
     ];
 
     /**
@@ -44,6 +48,7 @@ class User extends Authenticatable implements JWTSubject
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'terms_accepted_at' => 'datetime',
     ];
 
     protected $allowIncluded = ['Children','Children.Achievements'];
@@ -61,9 +66,24 @@ class User extends Authenticatable implements JWTSubject
     }
 
     // Relaciones a nivel de modelos
-    public function Childrens(): HasMany
+    public function children(): HasMany
     {
-        return $this->hasMany(Children::class);
+        return $this->hasMany(Children::class, 'user_id');
+    }
+
+    public function hasRole(string ...$roles): bool
+    {
+        return in_array($this->role, $roles, true);
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $url = url('/?reset_token='.urlencode($token).'&email='.urlencode($this->email));
+        app(GmailApiMailer::class)->send(
+            $this->email,
+            'Restablece tu contraseña de Wooperland',
+            "Solicitaste cambiar la contraseña de tu cuenta. Abre este enlace para continuar:\n\n{$url}\n\nSi no solicitaste este cambio, ignora este correo."
+        );
     }
 
     // Scopes personalizados

@@ -16,6 +16,10 @@ return new class extends Migration
             $table->string('description')->default('canje exitoso')->nullable();
             $table->foreignId('children_id')->references('id')->on('childrens')->onDelete('cascade');
             $table->foreignId('article_id')->references('id')->on('articles')->onDelete('cascade');
+            $table->unsignedInteger('diamonds_spent')->default(0);
+            $table->string('status')->default('active');
+            $table->timestamp('refunded_at')->nullable();
+            $table->string('request_key')->nullable()->unique();
             $table->timestamps();
         });
     }

@@ -14,11 +14,14 @@ return new class extends Migration
             $table->string('name');
             $table->string('last_name');
             $table->string('pic_profile')->nullable();//aqui se almacenará la foto de perfil
-            $table->date('birthdate');
+            $table->date('birthdate')->nullable();
             $table->string('email')->unique();
             $table->string('user')->unique()->nullable();
-            $table->string('password')->nullable();
-            $table->string('role')->default('user');
+            $table->string('password');
+            $table->string('role')->default('parent');
+            $table->string('status')->default('active');
+            $table->string('parent_pin_hash')->nullable();
+            $table->timestamp('terms_accepted_at')->nullable();
             $table->timestamp('email_verified_at')->nullable();
             $table->rememberToken();
             $table->timestamps();

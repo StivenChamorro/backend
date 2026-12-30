@@ -16,7 +16,11 @@ return new class extends Migration
             $table->string('question');
             $table->integer('score');
             $table->string('correct_answer');
-            $table->string('clue'); // agregamos como nuevo campo, clue(pista) 
+            $table->string('clue')->nullable();
+            $table->json('clues')->nullable();
+            $table->text('explanation')->nullable();
+            $table->string('status')->default('published');
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('level_id')->references('id')->on('levels')->onDelete('cascade');// Y agregamos como llave foranea topic(tema) a question
             $table->timestamps();
         });
