@@ -4,10 +4,10 @@ namespace App\Services;
 
 use App\Models\Answer;
 use App\Models\Article;
-use App\Models\Level;
 use App\Models\LearningAttempt;
 use App\Models\LearningAttemptAnswer;
 use App\Models\LearningProgress;
+use App\Models\Level;
 use App\Models\Question;
 use App\Models\Store;
 use App\Models\Topic;

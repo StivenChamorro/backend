@@ -11,9 +11,7 @@ use Illuminate\Http\Request;
 
 class StoreController extends Controller
 {
-    public function __construct(private readonly WooperlandStoreService $store)
-    {
-    }
+    public function __construct(private readonly WooperlandStoreService $store) {}
 
     public function index(Request $request, Children $child): JsonResponse
     {
@@ -63,6 +61,7 @@ class StoreController extends Controller
     {
         $this->authorizeChild($request, $child);
         $result = $this->store->refund($child, $article);
+
         return response()->json([
             'purchase_id' => $result['exchange']->id,
             'status' => $result['exchange']->status,

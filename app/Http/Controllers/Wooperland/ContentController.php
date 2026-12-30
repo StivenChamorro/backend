@@ -11,9 +11,7 @@ use Illuminate\Http\Request;
 
 class ContentController extends Controller
 {
-    public function __construct(private readonly WooperlandContentService $content)
-    {
-    }
+    public function __construct(private readonly WooperlandContentService $content) {}
 
     public function index(Request $request, string $resource): JsonResponse
     {

@@ -19,9 +19,7 @@ use Illuminate\Validation\ValidationException;
 
 class LearningController extends Controller
 {
-    public function __construct(private readonly WooperlandLearningService $learning)
-    {
-    }
+    public function __construct(private readonly WooperlandLearningService $learning) {}
 
     public function topics(Request $request, Children $child): JsonResponse
     {

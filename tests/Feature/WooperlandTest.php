@@ -4,9 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Article;
 use App\Models\Children;
-use App\Models\Level;
 use App\Models\LearningAttempt;
-use App\Models\Question;
+use App\Models\Level;
 use App\Models\Store;
 use App\Models\User;
 use Database\Seeders\WooperlandStarterSeeder;

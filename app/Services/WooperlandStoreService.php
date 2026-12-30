@@ -45,7 +45,7 @@ class WooperlandStoreService
             abort_if($lockedChild->diamonds < $cost, 422, 'Not enough diamonds. Play a level to earn more.');
             $lockedChild->decrement('diamonds', $cost);
 
-            $exchange = new Exchange();
+            $exchange = new Exchange;
             $exchange->forceFill([
                 'children_id' => $lockedChild->id,
                 'article_id' => $lockedArticle->id,

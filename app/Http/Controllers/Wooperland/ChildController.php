@@ -92,5 +92,4 @@ class ChildController extends Controller
             'levels' => $bestScores,
         ]);
     }
-
 }
